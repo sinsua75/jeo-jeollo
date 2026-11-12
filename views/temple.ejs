@@ -1,0 +1,146 @@
+<%- include('partials/header', { title }) %>
+
+  <section class="section detail">
+    <div class="container narrow">
+      <a href="javascript:history.back()" class="back">← 돌아가기</a>
+
+      <!-- 절 소개 카드 -->
+      <article class="detail-card">
+        <div class="detail-banner">
+          <% if (temple.image_url) { %>
+            <img src="<%= temple.image_url %>" alt="<%= temple.name %>">
+          <% } else { %>
+            <span class="thumb-lotus big">❀</span>
+          <% } %>
+        </div>
+        <div class="detail-body">
+          <div class="temple-meta"><span class="badge badge-pink"><%= temple.region %></span></div>
+          <h1><%= temple.name %></h1>
+          <p class="addr">📍 <%= temple.address %></p>
+          <p class="detail-desc"><%= temple.description %></p>
+          <div class="tags">
+            <% (temple.wishes || []).forEach(w => { %>
+              <a class="tag" href="/wish/<%= w.wish_id %>"><%= w.name %></a>
+            <% }) %>
+          </div>
+          <div class="detail-foot">
+            <div>
+              <% if (temple.review_count > 0) { %>
+                <span class="stars"><%= stars(temple.avg_rating) %></span>
+                <strong><%= temple.avg_rating %></strong> <span class="muted">리뷰 <%= temple.review_count %></span>
+              <% } else { %>
+                <span class="muted">아직 후기가 없어요</span>
+              <% } %>
+            </div>
+            <a href="#review-form" class="btn btn-outline btn-sm">이야기 남기기 +</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 찾아가는 길 (카카오맵) -->
+      <h2 class="block-title">찾아가는 길</h2>
+      <div class="map-row">
+        <div class="map-box" id="map">지도를 불러오는 중이에요<br><small><%= temple.address %></small></div>
+        <div class="map-info">
+          <b>주소</b><p><%= temple.address %></p>
+          <b>운영 시간</b><p>절마다 달라요. 방문 전 절 홈페이지에서 확인해 주세요.</p>
+        </div>
+      </div>
+
+      <!-- 절 안의 장소 -->
+      <p class="eyebrow">PRAYER SPOTS</p>
+      <h2 class="block-title">절 안에서 이렇게 빌어요</h2>
+      <% if (spots.length === 0) { %>
+        <div class="empty">아직 등록된 기도 장소가 없어요.</div>
+      <% } else { %>
+        <div class="spot-list">
+          <% spots.forEach((s, i) => { %>
+            <div class="spot">
+              <span class="spot-no"><%= String(i + 1).padStart(2, '0') %></span>
+              <div class="spot-body">
+                <strong><%= s.name %></strong>
+                <% if (s.description) { %><p class="muted"><%= s.description %></p><% } %>
+                <% s.items.forEach(it => { %>
+                  <p class="spot-item"><span class="badge badge-pink"><%= it.wish %></span> <%= it.how_to %></p>
+                <% }) %>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+        <p class="notice">ⓘ 전해지는 이야기로, 공식 정보가 아니에요. 예로부터 전해 내려오는 이야기를 바탕으로 정리했어요.</p>
+      <% } %>
+
+      <!-- 후기 -->
+      <p class="eyebrow" id="reviews">REVIEWS</p>
+      <h2 class="block-title">다녀온 이야기</h2>
+      <div class="review-list">
+        <% if (reviews.length === 0) { %>
+          <div class="empty">첫 번째 이야기를 남겨주세요.</div>
+        <% } %>
+        <% reviews.forEach(r => { %>
+          <div class="review">
+            <div class="review-top">
+              <strong><%= r.nickname %></strong>
+              <span class="stars"><%= stars(r.rating) %></span>
+              <span class="muted"><%= new Date(r.created_at).toLocaleDateString('ko-KR') %></span>
+            </div>
+            <p><%= r.content %></p>
+          </div>
+        <% }) %>
+      </div>
+
+      <!-- 후기 작성 폼 -->
+      <form class="review-form" id="review-form" method="POST" action="/temple/<%= temple.temple_id %>/review">
+        <h3>다녀온 이야기 남기기</h3>
+        <% if (error) { %><p class="form-error">닉네임, 별점, 내용을 모두 입력해 주세요.</p><% } %>
+        <div class="form-row">
+          <label>닉네임<input type="text" name="nickname" maxlength="30" placeholder="예: 연꽃구경" required></label>
+          <div class="rating-field">
+            <span>별점</span>
+            <!-- 별을 클릭하면 그 별까지 색이 칠해져요 (라디오 버튼 5개를 별 모양으로 꾸민 것) -->
+            <div class="star-input">
+              <% [5, 4, 3, 2, 1].forEach(n => { %>
+                <input type="radio" name="rating" id="star<%= n %>" value="<%= n %>" required>
+                <label for="star<%= n %>" title="<%= n %>점">★</label>
+              <% }) %>
+            </div>
+          </div>
+        </div>
+        <label>내용<textarea name="content" rows="4" placeholder="길을 걷던 기억, 기도한 자리, 가는 길에 대한 이야기를 남겨주세요." required></textarea></label>
+        <button type="submit" class="btn btn-primary">이야기 남기기</button>
+      </form>
+    </div>
+  </section>
+
+
+  <% if (kakaoKey) { %>
+  <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=<%= kakaoKey %>&libraries=services&autoload=false"></script>
+  <script>
+    kakao.maps.load(function () {
+      var box = document.getElementById('map');
+      var address = '<%- JSON.stringify(temple.address).slice(1, -1) %>';
+      var name = '<%- JSON.stringify(temple.name).slice(1, -1) %>';
+
+      // 찾은 좌표에 지도와 마커를 그린다
+      function show(lat, lng) {
+        box.innerHTML = '';
+        var pos = new kakao.maps.LatLng(lat, lng);
+        var map = new kakao.maps.Map(box, { center: pos, level: 4 });
+        new kakao.maps.Marker({ map: map, position: pos });
+      }
+
+      // 1) 주소로 찾고, 2) 실패하면 절 이름으로 찾는다
+      new kakao.maps.services.Geocoder().addressSearch(address, function (res, status) {
+        if (status === kakao.maps.services.Status.OK) {
+          show(res[0].y, res[0].x);
+        } else {
+          new kakao.maps.services.Places().keywordSearch(name, function (res2, status2) {
+            if (status2 === kakao.maps.services.Status.OK) show(res2[0].y, res2[0].x);
+            else box.textContent = '지도에서 위치를 찾지 못했어요';
+          });
+        }
+      });
+    });
+  </script>
+  <% } %>
+<%- include('partials/footer') %>

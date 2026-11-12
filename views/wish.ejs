@@ -1,0 +1,35 @@
+<%- include('partials/header', { title }) %>
+
+  <section class="page-head">
+    <div class="container">
+      <a href="/#wish-grid" class="back">← 소원 다시 고르기</a>
+      <p class="eyebrow">WISH</p>
+      <h1 class="page-title"><%= wish.name %></h1>
+      <p class="sub"><%= wish.description %> — 이 마음과 닮아 있는 절을 모아봤어요.</p>
+
+      <!-- 지역 필터 -->
+      <div class="chips">
+        <a class="chip <%= !regionId ? 'chip-on' : '' %>" href="/wish/<%= wish.wish_id %>">전체</a>
+        <% regions.forEach(r => { %>
+          <a class="chip <%= regionId === r.region_id ? 'chip-on' : '' %>"
+             href="/wish/<%= wish.wish_id %>?region=<%= r.region_id %>"><%= r.name %></a>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <% if (temples.length === 0) { %>
+        <div class="empty">아직 등록된 절이 없어요.</div>
+      <% } else { %>
+        <div class="temple-list">
+          <% temples.forEach(t => { %>
+            <%- include('partials/temple-card', { t }) %>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+  </section>
+
+<%- include('partials/footer') %>

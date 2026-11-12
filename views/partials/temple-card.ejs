@@ -1,0 +1,31 @@
+<%# 절 카드 한 장 (메인, 소원 결과에서 같이 사용) %>
+<a class="temple-card" href="/temple/<%= t.temple_id %>">
+  <div class="temple-thumb">
+    <% if (t.image_url) { %>
+      <img src="<%= t.image_url %>" alt="<%= t.name %>">
+    <% } else { %>
+      <span class="thumb-lotus">❀</span>
+    <% } %>
+  </div>
+  <div class="temple-body">
+    <div class="temple-meta">
+      <span class="badge badge-pink"><%= t.region %></span>
+    </div>
+    <h3><%= t.name %></h3>
+    <p class="temple-desc"><%= t.description %></p>
+    <div class="tags">
+      <% (t.wishes || []).forEach(w => { %>
+        <span class="tag"><%= w.name %></span>
+      <% }) %>
+    </div>
+  </div>
+  <div class="temple-side">
+    <% if (t.review_count > 0) { %>
+      <div class="stars"><%= stars(t.avg_rating) %></div>
+      <div class="rating-text"><strong><%= t.avg_rating %></strong> 리뷰 <%= t.review_count %></div>
+    <% } else { %>
+      <div class="rating-text muted">아직 후기가 없어요</div>
+    <% } %>
+    <span class="arrow-btn">→</span>
+  </div>
+</a>

@@ -1,0 +1,34 @@
+erDiagram
+  regions ||--o{ temples : "1:N 소속"
+  temples ||--o{ temple_wishes : ""
+  wishes  ||--o{ temple_wishes : ""
+  temples ||--o{ spots : "1:N 포함"
+  spots   ||--o{ spot_wishes : ""
+  wishes  ||--o{ spot_wishes : ""
+  temples ||--o{ reviews : "1:N 후기"
+  regions { int region_id PK
+    varchar name UK }
+  temples { int temple_id PK
+    varchar name
+    int region_id FK
+    varchar address
+    text description
+    varchar image_url }
+  wishes { int wish_id PK
+    varchar name UK
+    varchar description }
+  temple_wishes { int temple_id PK,FK
+    int wish_id PK,FK }
+  spots { int spot_id PK
+    int temple_id FK
+    varchar name
+    text description }
+  spot_wishes { int spot_id PK,FK
+    int wish_id PK,FK
+    varchar how_to }
+  reviews { int review_id PK
+    int temple_id FK
+    varchar nickname
+    text content
+    tinyint rating
+    datetime created_at }
