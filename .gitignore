@@ -147,3 +147,10 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+
+# 임시 사진 (로컬 제출용, 저작권 때문에 GitHub에는 안 올림)
+public/images/temple-*.jpg
+!public/images/temple-haedong.jpg
+!public/images/temple-sariam.jpg
+!public/images/temple-gatbawi.jpg
