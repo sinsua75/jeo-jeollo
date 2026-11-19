@@ -69,9 +69,9 @@ CREATE TABLE reviews (
   FOREIGN KEY (temple_id) REFERENCES temples(temple_id) ON DELETE CASCADE
 );
 
--- =========================================
+
 -- 샘플 데이터
--- =========================================
+
 
 INSERT INTO regions (name) VALUES
 ('서울'),('인천'),('경기'),('강원'),('대구'),('경북'),('부산'),('경남'),('전남');
@@ -110,6 +110,41 @@ INSERT INTO spot_wishes (spot_id, wish_id, how_to) VALUES
 (1, 6, '득남불 앞에서 기도하기'),
 (2, 7, '동전을 던져 넣으며 소원 빌기'),
 (3, 7, '초에 불을 붙이고 소원지 넣기');
+
+
+-- 나머지 절 기도 장소 (spot_id는 이름으로 찾아서 연결)
+INSERT INTO spots (temple_id, name, description) VALUES
+(1,  '미륵대불',          '봉은사 경내에 우뚝 서 있는 큰 석불'),
+(1,  '판전',              '추사 김정희의 마지막 글씨 현판이 걸린 건물'),
+(2,  '마애관음보살좌상',  '낙가산 바위에 새겨진 관음보살, 눈썹바위 아래'),
+(3,  '나한전',            '과거 급제를 빌던 이야기가 전해지는 법당'),
+(4,  '홍련암 법당',       '바닥 틈으로 파도 치는 바다가 내려다보이는 법당'),
+(4,  '해수관음상',        '낙산사 바다를 바라보고 서 있는 큰 관음상'),
+(5,  '관봉 석조여래좌상', '팔공산 정상에서 갓을 쓴 모습의 부처님'),
+(6,  '나반존자 기도처',   '사리암에서 기도가 영험하다고 알려진 곳'),
+(8,  '해수관음보살상',    '남해 바다를 내려다보는 관음상'),
+(8,  '삼층석탑',          '보리암 앞 바다 전망의 석탑'),
+(9,  '대적광전',          '해인사의 중심 법당'),
+(9,  '장경판전',          '팔만대장경을 보관한 건물'),
+(10, '원통보전',          '향일암의 중심 법당, 관음보살을 모신 곳'),
+(10, '일출 전망대',       '바다 위로 해가 뜨는 모습을 보는 곳');
+
+INSERT INTO spot_wishes (spot_id, wish_id, how_to) VALUES
+((SELECT spot_id FROM spots WHERE temple_id=1  AND name='미륵대불'),          1, '대불 앞에서 합장하고 재물운 기도하기'),
+((SELECT spot_id FROM spots WHERE temple_id=1  AND name='판전'),              2, '현판을 바라보며 공부와 합격 기원하기'),
+((SELECT spot_id FROM spots WHERE temple_id=2  AND name='마애관음보살좌상'),  7, '관음보살 앞에서 한 가지 소원 정성껏 빌기'),
+((SELECT spot_id FROM spots WHERE temple_id=3  AND name='나한전'),            2, '나한님 앞에서 합격 기원 절 올리기'),
+((SELECT spot_id FROM spots WHERE temple_id=4  AND name='홍련암 법당'),       7, '파도 소리를 들으며 소원 빌기'),
+((SELECT spot_id FROM spots WHERE temple_id=4  AND name='해수관음상'),        4, '관음상 앞에서 가족의 건강 기도하기'),
+((SELECT spot_id FROM spots WHERE temple_id=5  AND name='관봉 석조여래좌상'), 2, '부처님 앞에서 합격 소원 빌기'),
+((SELECT spot_id FROM spots WHERE temple_id=5  AND name='관봉 석조여래좌상'), 7, '한 가지 소원만 정해서 정성껏 빌기'),
+((SELECT spot_id FROM spots WHERE temple_id=6  AND name='나반존자 기도처'),   7, '기도처에서 한 가지 소원 간절히 빌기'),
+((SELECT spot_id FROM spots WHERE temple_id=8  AND name='해수관음보살상'),    7, '바다를 바라보며 한 가지 소원 빌기'),
+((SELECT spot_id FROM spots WHERE temple_id=8  AND name='삼층석탑'),          7, '석탑 앞에서 소원 마음속으로 말하기'),
+((SELECT spot_id FROM spots WHERE temple_id=9  AND name='대적광전'),          2, '법당에서 합장하고 합격 기도하기'),
+((SELECT spot_id FROM spots WHERE temple_id=9  AND name='장경판전'),          2, '대장경 앞에서 공부 마음가짐 다지기'),
+((SELECT spot_id FROM spots WHERE temple_id=10 AND name='원통보전'),          2, '관음보살 앞에서 합격 기도하기'),
+((SELECT spot_id FROM spots WHERE temple_id=10 AND name='일출 전망대'),       7, '해가 뜰 때 한 가지 소원 빌기');
 
 INSERT INTO reviews (temple_id, nickname, content, rating) VALUES
 (7, '수아', '바다 바로 앞이라 너무 예뻤어요', 5);
