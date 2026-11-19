@@ -263,3 +263,53 @@ a.wish-card:hover { transform: translateY(-3px); border-color: var(--green); }
 .star-input label:hover,
 .star-input label:hover ~ label { color: var(--star); }
 .star-input input:focus-visible + label { outline: 2px solid var(--green-mid); border-radius: 6px; }
+
+
+/* 절 상세: 사진을 카드 전체에 깔고, 아래쪽을 어둡게 해서 글씨가 잘 보이게 */
+.detail-card {
+  position: relative;
+  min-height: 560px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+}
+.detail-banner {
+  position: absolute !important;
+  inset: 0;
+  height: 100% !important;
+  z-index: 0;
+}
+.detail-banner img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+  object-position: center 30%;
+}
+.detail-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(to top,
+    rgba(20, 30, 20, .88) 0%,
+    rgba(20, 30, 20, .6) 45%,
+    rgba(20, 30, 20, 0) 80%);
+}
+.detail-body {
+  position: relative !important;
+  z-index: 2;
+  margin-top: 0 !important;
+  background: transparent !important;
+}
+.detail-body h1,
+.detail-desc,
+.detail-body .addr,
+.detail-body .muted,
+.detail-body strong {
+  color: #fff !important;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .45);
+}
+.detail-foot { border-top: 1px solid rgba(255, 255, 255, .35); }
+.detail-body .tag { background: rgba(255, 255, 255, .92); }

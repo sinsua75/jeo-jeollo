@@ -50,9 +50,10 @@ app.get('/', async (req, res) => {
   const regionId = Number(req.query.region) || null;
   const [wishes] = await db.query('SELECT wish_id, name, description FROM wishes');
   const [regions] = await db.query('SELECT region_id, name FROM regions ORDER BY region_id');
-  // 지역을 고르면 그 지역 절 전부, 아니면 많이 찾은 4곳
+  // 지역을 고르거나 더보기(?all=1)를 누르면 전부, 아니면 많이 찾은 4곳
+  const showAll = req.query.all === '1';
   const where = regionId ? 'WHERE t.region_id = ? ' : '';
-  const limit = regionId ? '' : ' LIMIT 4';
+  const limit = (regionId || showAll) ? '' : ' LIMIT 4';
   const [temples] = await db.query(
     TEMPLE_CARD_SQL + where + TEMPLE_CARD_GROUP +
     'ORDER BY review_count DESC, t.temple_id' + limit,
@@ -69,7 +70,7 @@ app.get('/', async (req, res) => {
      JOIN temple_wishes tw ON w.wish_id = tw.wish_id
      GROUP BY w.wish_id, w.name ORDER BY COUNT(*) DESC LIMIT 1`
   );
-  res.render('index', { wishes, temples, counts, topWish, regions, regionId, title: '저 절로 | 내 소원, 어느 절로 가야 이뤄질까?' });
+  res.render('index', { wishes, temples, counts, topWish, regions, regionId, showAll, title: '저 절로 | 내 소원, 어느 절로 가야 이뤄질까?' });
 });
 
 // 2. 소원 선택 -> 그 소원으로 유명한 절 목록 (?region=지역번호 로 지역 필터)
