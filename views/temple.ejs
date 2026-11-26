@@ -1,9 +1,20 @@
+<%# ============================================================
+  views/temple.ejs - 절 상세 화면 (GET /temple/:id)
+  [이 파일 한눈에 보기]
+   17~49줄   절 소개 카드 (사진, 지역, 이름, 주소, 소개, 소원 태그, 평점)
+   51~60줄   찾아가는 길 (지도가 들어갈 자리 + 주소)
+   62~84줄   기도 장소 목록 (장소별 소원과 비는 방법)
+   86~104줄   후기 목록
+   106~126줄   후기 작성 폼 (POST /temple/:id/review)
+   131~161줄   카카오맵 스크립트 (주소로 좌표 찾기, 실패하면 이름으로 검색)
+  ============================================================ %>
 <%- include('partials/header', { title }) %>
 
   <section class="section detail">
     <div class="container narrow">
       <a href="javascript:history.back()" class="back">← 돌아가기</a>
 
+<%# [17~49줄] 절 소개 카드: 사진(없으면 연꽃), 지역 뱃지, 이름, 주소, 소개, 소원 태그, 평균 평점, "이야기 남기기" 버튼 %>
       <!-- 절 소개 카드 -->
       <article class="detail-card">
         <div class="detail-banner">
@@ -37,6 +48,7 @@
         </div>
       </article>
 
+<%# [51~60줄] 찾아가는 길: id="map" 상자에 아래 카카오 스크립트가 지도를 그림 (키가 없으면 주소만 보임) %>
       <!-- 찾아가는 길 (카카오맵) -->
       <h2 class="block-title">찾아가는 길</h2>
       <div class="map-row">
@@ -47,6 +59,7 @@
         </div>
       </div>
 
+<%# [62~84줄] 기도 장소: app.js가 장소별로 묶어준 spots를 반복 출력, 없으면 "아직 등록된 기도 장소가 없어요" %>
       <!-- 절 안의 장소 -->
       <p class="eyebrow">PRAYER SPOTS</p>
       <h2 class="block-title">절 안에서 이렇게 빌어요</h2>
@@ -70,6 +83,7 @@
         <p class="notice">ⓘ 전해지는 이야기로, 공식 정보가 아니에요. 예로부터 전해 내려오는 이야기를 바탕으로 정리했어요.</p>
       <% } %>
 
+<%# [86~104줄] 후기 목록: 최신 순으로 닉네임, 별점, 날짜, 내용 출력 (출력할 때 HTML 태그는 자동으로 막혀서 안전) %>
       <!-- 후기 -->
       <p class="eyebrow" id="reviews">REVIEWS</p>
       <h2 class="block-title">다녀온 이야기</h2>
@@ -89,6 +103,7 @@
         <% }) %>
       </div>
 
+<%# [106~126줄] 후기 작성 폼: POST /temple/:id/review 로 전송 (app.js 4번 라우트가 받음), 별점은 라디오 버튼 5개 %>
       <!-- 후기 작성 폼 -->
       <form class="review-form" id="review-form" method="POST" action="/temple/<%= temple.temple_id %>/review">
         <h3>다녀온 이야기 남기기</h3>
@@ -113,6 +128,7 @@
   </section>
 
 
+<%# [131~161줄] 카카오 지도: kakaoKey가 있을 때만 실행, 주소 검색 -> 실패하면 절 이름 검색 -> 지도와 마커 표시 %>
   <% if (kakaoKey) { %>
   <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=<%= kakaoKey %>&libraries=services&autoload=false"></script>
   <script>

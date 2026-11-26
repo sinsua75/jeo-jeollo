@@ -1,5 +1,12 @@
+<%# ============================================================
+  views/wish.ejs - 소원 결과 화면 (GET /wish/:id)
+  [이 파일 한눈에 보기]
+   9~26줄   소원 이름, 설명, 지역 필터 칩
+   28~41줄   그 소원과 연결된 절 카드 목록 (temple-card 부품 재사용)
+  ============================================================ %>
 <%- include('partials/header', { title }) %>
 
+<%# [9~26줄] 위쪽: 소원 이름과 설명, 지역 필터 칩(이 소원의 절이 있는 지역만, ?region= 으로 필터) %>
   <section class="page-head">
     <div class="container">
       <a href="/#wish-grid" class="back">← 소원 다시 고르기</a>
@@ -18,6 +25,7 @@
     </div>
   </section>
 
+<%# [28~41줄] 절 카드 목록: 절이 없으면 안내 문구, 있으면 temple-card 부품으로 한 장씩 출력 %>
   <section class="section">
     <div class="container">
       <% if (temples.length === 0) { %>

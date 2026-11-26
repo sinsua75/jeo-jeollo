@@ -1,5 +1,13 @@
+<%# ============================================================
+  views/partials/temple-card.ejs - 절 카드 한 장 부품 (메인, 소원 결과에서 include로 재사용)
+  [이 파일 한눈에 보기]
+   10~17줄   왼쪽 사진 (없으면 연꽃 글자)
+   18~30줄   가운데 지역 뱃지, 절 이름, 소개, 소원 태그
+   31~40줄   오른쪽 평점과 후기 수 (후기가 없으면 안내 문구)
+  ============================================================ %>
 <%# 절 카드 한 장 (메인, 소원 결과에서 같이 사용) %>
 <a class="temple-card" href="/temple/<%= t.temple_id %>">
+<%# [10~17줄] 사진: image_url이 있으면 사진, 없으면 연꽃 글자 %>
   <div class="temple-thumb">
     <% if (t.image_url) { %>
       <img src="<%= t.image_url %>" alt="<%= t.name %>">
@@ -7,6 +15,7 @@
       <span class="thumb-lotus">❀</span>
     <% } %>
   </div>
+<%# [18~30줄] 본문: 지역 뱃지, 이름, 소개, 소원 태그(app.js의 attachWishTags가 붙인 t.wishes) %>
   <div class="temple-body">
     <div class="temple-meta">
       <span class="badge badge-pink"><%= t.region %></span>
@@ -19,6 +28,7 @@
       <% }) %>
     </div>
   </div>
+<%# [31~40줄] 평점: 후기가 있으면 별과 평균/후기 수, 없으면 "아직 후기가 없어요" %>
   <div class="temple-side">
     <% if (t.review_count > 0) { %>
       <div class="stars"><%= stars(t.avg_rating) %></div>
