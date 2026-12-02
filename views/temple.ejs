@@ -5,8 +5,8 @@
    51~60줄   찾아가는 길 (지도가 들어갈 자리 + 주소)
    62~84줄   기도 장소 목록 (장소별 소원과 비는 방법)
    86~104줄   후기 목록
-   106~126줄   후기 작성 폼 (POST /temple/:id/review)
-   131~161줄   카카오맵 스크립트 (주소로 좌표 찾기, 실패하면 이름으로 검색)
+   106~138줄   후기 작성 (로그인했으면 폼 POST /temple/:id/review, 아니면 로그인 안내)
+   143~173줄   카카오맵 스크립트 (주소로 좌표 찾기, 실패하면 이름으로 검색)
   ============================================================ %>
 <%- include('partials/header', { title }) %>
 
@@ -103,13 +103,14 @@
         <% }) %>
       </div>
 
-<%# [106~126줄] 후기 작성 폼: POST /temple/:id/review 로 전송 (app.js 4번 라우트가 받음), 별점은 라디오 버튼 5개 %>
+<%# [106~138줄] 후기 작성: 로그인했으면 폼(POST /temple/:id/review, 작성자는 로그인 아이디로 자동), 아니면 로그인 안내. 별점은 라디오 버튼 5개 %>
       <!-- 후기 작성 폼 -->
+      <% if (user) { %>
       <form class="review-form" id="review-form" method="POST" action="/temple/<%= temple.temple_id %>/review">
         <h3>다녀온 이야기 남기기</h3>
-        <% if (error) { %><p class="form-error">닉네임, 별점, 내용을 모두 입력해 주세요.</p><% } %>
+        <% if (error) { %><p class="form-error">별점과 내용을 입력해 주세요.</p><% } %>
         <div class="form-row">
-          <label>닉네임<input type="text" name="nickname" maxlength="30" placeholder="예: 연꽃구경" required></label>
+          <label>작성자<input type="text" value="<%= user.username %>" disabled></label>
           <div class="rating-field">
             <span>별점</span>
             <!-- 별을 클릭하면 그 별까지 색이 칠해져요 (라디오 버튼 5개를 별 모양으로 꾸민 것) -->
@@ -124,11 +125,22 @@
         <label>내용<textarea name="content" rows="4" placeholder="길을 걷던 기억, 기도한 자리, 가는 길에 대한 이야기를 남겨주세요." required></textarea></label>
         <button type="submit" class="btn btn-primary">이야기 남기기</button>
       </form>
+      <% } else { %>
+      <%# 로그인하지 않았으면 폼 대신 로그인 안내를 보여줌 (서버도 로그인 여부를 한 번 더 확인함) %>
+      <div class="review-form" id="review-form">
+        <h3>다녀온 이야기 남기기</h3>
+        <p>후기는 로그인한 분만 남길 수 있어요.</p>
+        <div class="form-row">
+          <a class="btn btn-primary" href="/login?next=/temple/<%= temple.temple_id %>">로그인하고 후기 남기기</a>
+          <a class="btn btn-outline" href="/signup">회원가입</a>
+        </div>
+      </div>
+      <% } %>
     </div>
   </section>
 
 
-<%# [131~161줄] 카카오 지도: kakaoKey가 있을 때만 실행, 주소 검색 -> 실패하면 절 이름 검색 -> 지도와 마커 표시 %>
+<%# [143~173줄] 카카오 지도: kakaoKey가 있을 때만 실행, 주소 검색 -> 실패하면 절 이름 검색 -> 지도와 마커 표시 %>
   <% if (kakaoKey) { %>
   <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=<%= kakaoKey %>&libraries=services&autoload=false"></script>
   <script>

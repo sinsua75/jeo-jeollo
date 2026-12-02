@@ -58,20 +58,35 @@ CREATE TABLE spot_wishes (
   FOREIGN KEY (wish_id) REFERENCES wishes(wish_id)  ON DELETE CASCADE
 );
 
--- 7. 후기
+-- 7. 회원 (회원가입 / 로그인)
+--    비밀번호 원문은 저장하지 않고 bcrypt 해시만 저장 (유출돼도 원래 비밀번호를 알 수 없게)
+--    키(user_id)가 username, password_hash를 결정 -> 키가 아닌 칸끼리 종속 없음 (3NF)
+CREATE TABLE users (
+  user_id       INT AUTO_INCREMENT PRIMARY KEY,
+  username      VARCHAR(20)  NOT NULL UNIQUE,      -- 로그인 아이디 (중복 불가)
+  password_hash VARCHAR(100) NOT NULL              -- bcrypt 해시 (60글자)
+);
+
+-- 8. 후기 (절 1 : N 후기, 회원 1 : N 후기)
+--    작성자는 이름을 적지 않고 user_id로 참조 -> 회원 이름이 바뀌어도 한 곳만 고치면 됨 (3NF)
 CREATE TABLE reviews (
   review_id  INT AUTO_INCREMENT PRIMARY KEY,
   temple_id  INT         NOT NULL,
-  nickname   VARCHAR(30) NOT NULL,
+  user_id    INT         NOT NULL,                 -- 작성자 (users 참조)
   content    TEXT        NOT NULL,
   rating     TINYINT     NOT NULL CHECK (rating BETWEEN 1 AND 5),
   created_at DATETIME    DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (temple_id) REFERENCES temples(temple_id) ON DELETE CASCADE
+  FOREIGN KEY (temple_id) REFERENCES temples(temple_id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id)   REFERENCES users(user_id)     ON DELETE CASCADE
 );
-
 
 -- 샘플 데이터
 
+
+-- 회원 (비밀번호는 모두 1234 를 bcrypt 로 해시한 값)
+INSERT INTO users (username, password_hash) VALUES
+('수아',    '$2b$10$uwYt.hCKGB9dV5TxHwfvhuelZ5LHhlUnylPf1/HPoo4mc.XZEjLgO'),
+('연꽃구경','$2b$10$uwYt.hCKGB9dV5TxHwfvhuelZ5LHhlUnylPf1/HPoo4mc.XZEjLgO');
 
 INSERT INTO regions (name) VALUES
 ('서울'),('인천'),('경기'),('강원'),('대구'),('경북'),('부산'),('경남'),('전남');
@@ -146,8 +161,8 @@ INSERT INTO spot_wishes (spot_id, wish_id, how_to) VALUES
 ((SELECT spot_id FROM spots WHERE temple_id=10 AND name='원통보전'),          2, '관음보살 앞에서 합격 기도하기'),
 ((SELECT spot_id FROM spots WHERE temple_id=10 AND name='일출 전망대'),       7, '해가 뜰 때 한 가지 소원 빌기');
 
-INSERT INTO reviews (temple_id, nickname, content, rating) VALUES
-(7, '수아', '바다 바로 앞이라 너무 예뻤어요', 5);
+INSERT INTO reviews (temple_id, user_id, content, rating) VALUES
+(7, (SELECT user_id FROM users WHERE username = '수아'), '바다 바로 앞이라 너무 예뻤어요', 5);
 
 -- =========================================
 -- 소개 문구 / 사진 주소
@@ -213,8 +228,15 @@ WHERE t.region_id = 7
 GROUP BY t.temple_id, t.name, r.name;
 
 -- [5] 후기 등록 (후기 작성 폼)
-INSERT INTO reviews (temple_id, nickname, content, rating)
-VALUES (7, '연꽃구경', '계단이 길지만 풍경이 좋아요', 4);
+INSERT INTO reviews (temple_id, user_id, content, rating)
+VALUES (7, (SELECT user_id FROM users WHERE username = '연꽃구경'), '계단이 길지만 풍경이 좋아요', 4);
+
+-- [5-2] 절 상세 후기 목록 (작성자 아이디는 users 와 JOIN 해서 가져옴)
+SELECT u.username AS nickname, rv.content, rv.rating, rv.created_at
+FROM reviews rv
+JOIN users u ON rv.user_id = u.user_id
+WHERE rv.temple_id = 7
+ORDER BY rv.created_at DESC;
 
 -- [6] 지금 가장 많은 절과 연결된 소원 (메인 TODAY 카드)
 SELECT w.name

@@ -1,0 +1,24 @@
+<%# ============================================================
+  views/login.ejs - 로그인 화면 (GET /login), 전송은 POST /login (app.js 6번 구간)
+  [이 파일 한눈에 보기]
+   9~28줄   로그인 폼 (아이디, 비밀번호, 가입 안내 / 틀리면 error 문구)
+  ============================================================ %>
+<%- include('partials/header', { title }) %>
+
+<%# [9~28줄] 로그인 폼: next는 로그인 후 돌아갈 주소(숨겨서 같이 보냄), joined는 방금 가입했다는 표시 %>
+  <section class="section">
+    <div class="container narrow">
+      <form class="review-form" method="POST" action="/login">
+        <h3>로그인</h3>
+        <% if (joined) { %><p>가입이 완료됐어요. 로그인해 주세요.</p><% } %>
+        <% if (error) { %><p class="form-error"><%= error %></p><% } %>
+        <input type="hidden" name="next" value="<%= next %>">
+        <label>아이디<input type="text" name="username" maxlength="20" value="<%= username %>" required autofocus></label>
+        <label>비밀번호<input type="password" name="password" required></label>
+        <button type="submit" class="btn btn-primary">로그인</button>
+        <p>아직 회원이 아니라면 <a href="/signup"><b>회원가입</b></a></p>
+      </form>
+    </div>
+  </section>
+
+<%- include('partials/footer') %>

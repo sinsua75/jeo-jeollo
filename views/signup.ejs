@@ -1,0 +1,23 @@
+<%# ============================================================
+  views/signup.ejs - 회원가입 화면 (GET /signup), 전송은 POST /signup (app.js 6번 구간)
+  [이 파일 한눈에 보기]
+   9~26줄   회원가입 폼 (아이디, 비밀번호, 비밀번호 확인 / 틀리면 error 문구)
+  ============================================================ %>
+<%- include('partials/header', { title }) %>
+
+<%# [9~26줄] 회원가입 폼: 비밀번호는 서버(app.js)에서 해시로 바꿔 users 테이블에 저장함 %>
+  <section class="section">
+    <div class="container narrow">
+      <form class="review-form" method="POST" action="/signup">
+        <h3>회원가입</h3>
+        <% if (error) { %><p class="form-error"><%= error %></p><% } %>
+        <label>아이디 (2~20자, 한글/영문/숫자/_)<input type="text" name="username" maxlength="20" value="<%= username %>" required autofocus></label>
+        <label>비밀번호 (4자 이상)<input type="password" name="password" minlength="4" required></label>
+        <label>비밀번호 확인<input type="password" name="password2" minlength="4" required></label>
+        <button type="submit" class="btn btn-primary">가입하기</button>
+        <p>이미 회원이라면 <a href="/login"><b>로그인</b></a></p>
+      </form>
+    </div>
+  </section>
+
+<%- include('partials/footer') %>

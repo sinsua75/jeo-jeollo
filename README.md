@@ -6,7 +6,7 @@
 
 ## 사용 기술
 - DB: MySQL 8 (3NF)
-- 서버: Node.js, Express 5, mysql2(connection pool), dotenv
+- 서버: Node.js, Express 5, mysql2(connection pool), dotenv, express-session, bcryptjs
 - 화면: EJS (서버에서 HTML을 만들어 보냄)
 - 지도: 카카오맵 JavaScript API (선택, 키가 없으면 주소만 표시)
 
@@ -23,7 +23,7 @@ docs/                  ER 다이어그램, 정규화 설명
 
 ## 실행 방법
 1. MySQL에서 `sql/temple_wish_final.sql` 전체를 실행합니다. (`temple_wish` 데이터베이스가 만들어집니다)
-2. `.env.example`을 복사해서 `.env` 파일을 만들고 `DB_PASSWORD`에 본인 MySQL 비밀번호를 넣습니다.
+2. `.env.example`을 복사해서 `.env` 파일을 만들고 `DB_PASSWORD`에 본인 MySQL 비밀번호를 넣습니다. (관리 화면을 쓰려면 `ADMIN_USERNAME`에 관리자 아이디를 적고, 그 아이디로 회원가입합니다)
 3. 터미널에서 실행합니다.
    ```
    npm install
@@ -32,7 +32,7 @@ docs/                  ER 다이어그램, 정규화 설명
 4. 브라우저에서 http://localhost:3000 을 엽니다.
 
 ## 데이터베이스
-테이블 7개: `regions`, `temples`, `wishes`, `temple_wishes`, `spots`, `spot_wishes`, `reviews`
+테이블 8개: `regions`, `temples`, `wishes`, `temple_wishes`, `spots`, `spot_wishes`, `reviews`, `users`
 
 - ER 다이어그램: [docs/er_diagram.png](docs/er_diagram.png)
 - 정규화(1NF~3NF) 설명: [docs/normalization.md](docs/normalization.md)

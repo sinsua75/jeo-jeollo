@@ -1,9 +1,9 @@
 <%# ============================================================
-  views/admin.ejs - 관리 화면 (GET /admin?key=관리자키)
+  views/admin.ejs - 관리 화면 (GET /admin, 관리자 계정으로 로그인했을 때만 열림)
   [이 파일 한눈에 보기]
    8~17줄   머리말, 스타일, 안내 문구
-   26~41줄   절 정보 수정 / 삭제 폼 (절마다 하나)
-   43~60줄   후기 목록과 삭제 버튼
+   26~40줄   절 정보 수정 / 삭제 폼 (절마다 하나)
+   42~58줄   후기 목록과 삭제 버튼
   ============================================================ %>
 <%# [8~17줄] 머리말(공통 header), 이 화면에서만 쓰는 간단한 스타일, 저장 결과 안내 %>
 <%- include('partials/header', { title }) %>
@@ -19,15 +19,14 @@
 <section class="section">
   <div class="container narrow">
     <h1 class="page-title">관리 화면</h1>
-    <p class="muted">관리자 키로만 열려요. 절 정보를 고치거나 지우고, 후기를 삭제할 수 있어요.</p>
+    <p class="muted">관리자 계정으로 로그인했을 때만 열려요. 절 정보를 고치거나 지우고, 후기를 삭제할 수 있어요.</p>
     <% if (saved === '1') { %><p class="admin-ok">저장했어요.</p><% } %>
     <% if (saved === '0') { %><p class="form-error">절 이름은 비울 수 없어요.</p><% } %>
 
-    <%# [26~41줄] 절마다 폼 하나: [수정 저장]은 update 주소로, [절 삭제]는 formaction으로 delete 주소로 보냄 (key는 숨은 입력칸으로 같이 전송) %>
+    <%# [26~40줄] 절마다 폼 하나: [수정 저장]은 update 주소로, [절 삭제]는 formaction으로 delete 주소로 보냄 %>
     <h2 class="block-title">절 정보 수정 · 삭제</h2>
     <% temples.forEach(t => { %>
       <form class="admin-card" id="t<%= t.temple_id %>" method="POST" action="/admin/temple/<%= t.temple_id %>/update">
-        <input type="hidden" name="key" value="<%= key %>">
         <label>이름<input type="text" name="name" maxlength="50" value="<%= t.name %>" required></label>
         <label>주소<input type="text" name="address" maxlength="200" value="<%= t.address || '' %>"></label>
         <label>소개<textarea name="description" rows="2"><%= t.description || '' %></textarea></label>
@@ -40,7 +39,7 @@
       </form>
     <% }) %>
 
-    <%# [43~60줄] 전체 후기 목록: 후기마다 [삭제] 버튼 (수정 기능은 없음) %>
+    <%# [42~58줄] 전체 후기 목록: 후기마다 [삭제] 버튼 (수정 기능은 없음) %>
     <h2 class="block-title" id="reviews">후기 삭제</h2>
     <% if (reviews.length === 0) { %>
       <div class="empty">등록된 후기가 없어요.</div>
@@ -53,7 +52,6 @@
           <p><%= r.content %></p>
         </div>
         <form method="POST" action="/admin/review/<%= r.review_id %>/delete" onsubmit="return confirm('이 후기를 삭제할까요?')">
-          <input type="hidden" name="key" value="<%= key %>">
           <button type="submit" class="btn btn-outline btn-sm">삭제</button>
         </form>
       </div>
